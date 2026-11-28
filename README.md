@@ -1,44 +1,69 @@
-# Product Service — API REST avec Spring Boot
+# Product Service
 
-API REST de gestion de produits (**CRUD**, pagination et recherche) développée dans le cadre du **TP2 — Les webservices REST** (Licence Informatique 3ᵉ année) avec **Java 25**, **Spring Boot 4.1.2**, **Spring Data JPA** et **PostgreSQL**[cite: 3, 4, 9, 10].
+API REST de gestion de produits (CRUD, pagination et recherche) développée avec Spring Boot et PostgreSQL.
 
 ### Arborescence du projet
 
-![Arborescence du projet](Arborescence%20du%20projet)[cite: 82, 96]
+Organisation des packages et fichiers du projet `product-service`.
 
-## Architecture en couches
+![Arborescence du projet](Arborescence%20du%20projet)
 
-L'application suit une architecture en couches séparées sous le package `ga.esiitech.productservice`[cite: 82] :
+### 1. Création d'un produit
 
-* **`controller` (`ProductRestController`)** : réception des requêtes HTTP, validation des entrées (`@Valid`) et retour des réponses (`ResponseEntity`)[cite: 10, 49, 50, 82]
-* **`service` / `service.implementation` (`ProductService`, `ProductServiceImpl`)** : règles métier, pagination, recherche et levée de `ResourceNotFoundException` si l'identifiant n'existe pas[cite: 10, 41, 44, 82]
-* **`repository` (`ProductRepository`)** : accès aux données via `JpaRepository<Product, Long>` et requête JPQL (`search`)[cite: 10, 36, 82]
-* **`mapper` (`ProductMapperComponent`)** : conversion entre l'entité `Product` et les DTO (`ProductRequestDTO`, `ProductResponseDTO`, `PageDTO`)[cite: 10, 31, 82]
-* **`entity` (`Product`)** : entité JPA mappée sur la table `product`[cite: 10, 20, 82]
-* **`dto` (`ProductRequestDTO`, `ProductResponseDTO`, `PageDTO`)** : objets de transfert de données et contraintes de validation[cite: 10, 26, 27, 82]
-* **`exception` (`ResourceNotFoundException`, `GlobalExceptionHandler`)** : gestion centralisée des erreurs (`404` et `400`) au format normalisé `ProblemDetail` (RFC 9457)[cite: 10, 54, 55, 82]
+Création d'un produit via `POST /api/v1/products` (statut `201 Created`).
 
-## Prérequis et configuration
+![Création d'un produit](Cr%C3%A9ation%20d%27un%20produit)
 
-* **JDK** : 25[cite: 9]
-* **Spring Boot** : 4.1.2 (Maven)[cite: 9, 10]
-* **PostgreSQL** : 14 ou supérieur (base `produits_bd` créée via `CREATE DATABASE produits_bd;`)[cite: 9, 10]
-* **Outils de test** : Postman, `curl` ou Swagger UI[cite: 4, 59]
+### 2. Validation des données invalides
 
-Configuration principale dans `src/main/resources/application.properties`[cite: 15] :
+Rejet d'un produit avec nom vide et prix nul via `POST /api/v1/products` (statut `400 Bad Request`).
 
-```properties
-spring.application.name=products-service
-spring.datasource.url=jdbc:postgresql://localhost:5432/produits_bd
-spring.datasource.username=postgres
-spring.datasource.password=postgres
-spring.jpa.hibernate.ddl-auto=update
-spring.jpa.show-sql=true
-```[cite: 15]
+![Validation des données invalides](Validation%20des%20donn%C3%A9es%20invalides)
 
-## Démarrage
+### 3. Lecture d'un produit inexistant
 
-Lancer l'application depuis IntelliJ (`ProductServiceApplication`) ou en ligne de commande[cite: 59, 82] :
+Demande d'un identifiant absent via `GET /api/v1/products/999` (statut `404 Not Found`).
 
-```bash
-./mvnw spring-boot:run
+![Lecture d'un produit inexistant](Lecture%20d%27un%20produit%20inexistant)
+
+### 4. Lecture d'un produit par identifiant
+
+Récupération d'un produit existant via `GET /api/v1/products/1` (statut `200 OK`).
+
+![Lecture d'un produit par identifiant](Lecture%20d%27un%20produit%20par%20identifiant)
+
+### 5. Modification d'un produit
+
+Mise à jour d'un produit existant via `PUT /api/v1/products/1` (statut `200 OK`).
+
+![Modification d'un produit](Modification%20d%27un%20produit)
+
+### 6. Création du deuxième produit
+
+Création du deuxième produit via `POST /api/v1/products` (statut `201 Created`).
+
+![Création du deuxième produit](Cr%C3%A9ation%20du%20deuxi%C3%A8me%20produit)
+
+### 7. Création du troisième produit
+
+Création du troisième produit via `POST /api/v1/products` (statut `201 Created`).
+
+![Création du troisième produit](Cr%C3%A9ation%20du%20troisi%C3%A8me%20produit)
+
+### 8. Pagination — Page 1
+
+Lecture de la première page via `GET /api/v1/products?page=0&size=2` (statut `200 OK`).
+
+![Pagination — Page 1](Pagination%20%E2%80%94%20Page%201)
+
+### 9. Pagination — Page 2
+
+Lecture de la deuxième page via `GET /api/v1/products?page=1&size=2` (statut `200 OK`).
+
+![Pagination — Page 2](Pagination%20%E2%80%94%20Page%202)
+
+### 10. Recherche par mot-clé
+
+Recherche de produits par mot-clé via `GET /api/v1/products/search?keyword=clavier` (statut `200 OK`).
+
+![Recherche par mot-clé](Recherche%20par%20mot-cl%C3%A9)
